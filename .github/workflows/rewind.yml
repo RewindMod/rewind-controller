@@ -1,0 +1,41 @@
+name: RewindMod Helper
+
+on:
+  schedule:
+    - cron: '0 0,3,6,9,12,15,18,21 * * *'
+    - cron: '30 1,4,7,10,13,16,19,22 * * *'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rewind:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out controller
+        uses: actions/checkout@v4
+
+      - name: Rewind Studio by one commit
+        env:
+          REWIND_TOKEN: ${{ secrets.REWIND_TOKEN }}
+        run: |
+          set -e
+
+          git clone https://x-access-token:${REWIND_TOKEN}@github.com/RewindMod/rewindmod.github.io.git studio
+
+          cd studio
+
+          git checkout develop
+
+          CURRENT=$(git rev-parse HEAD)
+          PREVIOUS=$(git rev-parse HEAD~1)
+
+          echo "Current commit: $CURRENT"
+          echo "Previous commit: $PREVIOUS"
+
+          git reset --hard "$PREVIOUS"
+
+          git push --force origin HEAD:develop
